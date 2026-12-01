@@ -32,8 +32,10 @@ function rockGeometry(seed) {
   return geo;
 }
 
-// Rocas instanciadas alrededor de la cámara, más densas en primer plano
+// Rocas instanciadas delante del punto de inicio, más densas en primer plano.
+// Devuelve también colisionadores {x, z, r} de las rocas grandes para el rover.
 export function createRocks(heightAt, center, forward) {
+  const colliders = [];
   const group = new THREE.Group();
   const r = rand(42);
   const mat = new THREE.MeshStandardMaterial({ color: '#b0643a', roughness: 0.9 });
@@ -47,7 +49,7 @@ export function createRocks(heightAt, center, forward) {
     mesh.receiveShadow = true;
     const color = new THREE.Color();
     for (let i = 0; i < count; i++) {
-      const dist = 6 + Math.pow(r(), 1.8) * 320;
+      const dist = 12 + Math.pow(r(), 1.8) * 320; // deja libre la salida del rover
       const lateral = (r() - 0.5) * (20 + dist * 1.6);
       const x = center.x + forward.x * dist + side.x * lateral;
       const z = center.z + forward.z * dist + side.z * lateral;
@@ -58,10 +60,12 @@ export function createRocks(heightAt, center, forward) {
       dummy.scale.set(s * (0.8 + r() * 0.6), s * (0.7 + r() * 0.6), s * (0.8 + r() * 0.6));
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
+      // las rocas pequeñas se pasan por encima; las grandes bloquean
+      if (s > 0.45) colliders.push({ x, z, r: Math.max(dummy.scale.x, dummy.scale.z) * 0.85 });
       color.setHSL(0.04 + r() * 0.03, 0.35 + r() * 0.2, 0.42 + r() * 0.18);
       mesh.setColorAt(i, color);
     }
     group.add(mesh);
   }
-  return group;
+  return { group, colliders };
 }

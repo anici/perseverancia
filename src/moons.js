@@ -41,12 +41,12 @@ export function createMoons(camPos, viewYaw) {
   const phobos = new THREE.Mesh(potato(new THREE.Vector3(1.35, 1.0, 1.1), 11), mat('#ead0b6', '#a07e64'));
   phobos.scale.setScalar(60);
   phobos.rotation.set(0.3, 1.2, 0.5);
-  place(phobos, THREE.MathUtils.degToRad(27), THREE.MathUtils.degToRad(13), 3800);
+  place(phobos, THREE.MathUtils.degToRad(27), THREE.MathUtils.degToRad(7), 3800);
 
   // Deimos: pequeña y más alta
   const deimos = new THREE.Mesh(potato(new THREE.Vector3(1.2, 1.0, 1.0), 29, 3), mat('#f4e2cc', '#d0ae90'));
   deimos.scale.setScalar(34);
-  place(deimos, THREE.MathUtils.degToRad(10), THREE.MathUtils.degToRad(19), 3800);
+  place(deimos, THREE.MathUtils.degToRad(10), THREE.MathUtils.degToRad(11), 3800);
 
   group.add(phobos, deimos);
   group.userData = { phobos, deimos };

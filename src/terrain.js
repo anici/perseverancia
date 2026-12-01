@@ -41,14 +41,31 @@ export function heightAt(x, z) {
 }
 
 export function createTerrain() {
-  const size = 3000, seg = 320;
+  const size = 3000, seg = 640;
+  const half = size / 2, cell = size / seg, n = seg + 1;
   const geo = new THREE.PlaneGeometry(size, size, seg, seg);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
+  const H = new Float32Array(pos.count);
   for (let i = 0; i < pos.count; i++) {
-    pos.setY(i, heightAt(pos.getX(i), pos.getZ(i)));
+    H[i] = heightAt(pos.getX(i), pos.getZ(i));
+    pos.setY(i, H[i]);
   }
   geo.computeVertexNormals();
+
+  // Altura exacta de la malla (interpolando el mismo triángulo que dibuja la GPU),
+  // para que el rover, las rocas y las huellas queden pegados a lo que se ve.
+  // Vértice i = iz*n + ix en (ix*cell - half, iz*cell - half); triángulos (a,b,d) y (b,c,d).
+  function surfaceHeight(x, z) {
+    const fx = (x + half) / cell, fz = (z + half) / cell;
+    const ix = Math.floor(fx), iz = Math.floor(fz);
+    if (ix < 0 || iz < 0 || ix >= seg || iz >= seg) return heightAt(x, z);
+    const u = fx - ix, v = fz - iz;
+    const ha = H[iz * n + ix], hb = H[(iz + 1) * n + ix];
+    const hc = H[(iz + 1) * n + ix + 1], hd = H[iz * n + ix + 1];
+    if (u + v <= 1) return ha + (hd - ha) * u + (hb - ha) * v;
+    return hc + (hb - hc) * (1 - u) + (hd - hc) * (1 - v);
+  }
 
   const colors = new Float32Array(pos.count * 3);
   const nrm = geo.attributes.normal;
@@ -70,5 +87,5 @@ export function createTerrain() {
   const mesh = new THREE.Mesh(geo, mat);
   mesh.receiveShadow = true;
   mesh.castShadow = true;
-  return { mesh, heightAt };
+  return { mesh, heightAt, surfaceHeight };
 }
