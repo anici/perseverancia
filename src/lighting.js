@@ -7,7 +7,8 @@ export function createLighting(scene, sunDir) {
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   const s = sun.shadow.camera;
-  s.left = -160; s.right = 160; s.top = 160; s.bottom = -160;
+  // Frustum ajustado alrededor del rover (main.js lo mueve con él): sombras más nítidas
+  s.left = -60; s.right = 60; s.top = 60; s.bottom = -60;
   s.near = 10; s.far = 1000;
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.6;
